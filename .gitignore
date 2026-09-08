@@ -1,0 +1,12 @@
+# Everything the workflow writes.  gen/ is rebuilt by "pixi run build-geom" and the two
+# post-processing tasks; the campaigns themselves live on scratch, not here.
+gen/
+.pixi/
+__pycache__/
+*.pyc
+*.o
+*.lh5
+src/report/figs/
+
+# pixi keeps the environment in .pixi and the lock file is what pins it.
+!pixi.lock

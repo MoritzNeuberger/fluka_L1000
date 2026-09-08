@@ -1,0 +1,56 @@
+[workspace]
+name = "l1000_xcheck"
+description = "Muon-induced isotope production in LEGEND-1000, FLUKA against remage"
+authors = ["Neuberger <moritz.neuberger@tum.de>"]
+channels = ["conda-forge"]
+platforms = ["linux-64"]
+version = "0.1.0"
+
+# Three environments, because the three stages need different packages and FLUKA is not a
+# conda package.  config.yaml holds every path and every number that defines a run.
+#
+# The whole workflow, in order:
+#     pixi run build-geom          # inp/ -> gen/, the GDML and the FLUKA deck
+#     pixi run masses              # target masses from the GDML
+#     pixi run remage-all          # macros, one campaign, and its rates
+#     pixi run fluka-all           # jobs, the campaign, and its rates
+
+[feature.geom.dependencies]
+python = ">=3.12"
+pyg4ometry = ">=1.4"
+numpy = "*"
+pyyaml = "*"
+
+[feature.geom.tasks]
+geom-cost = "python src/geom/cost.py"
+build-geom = "python src/geom/build.py"
+masses = "python src/geom/target_volumes.py"
+
+[feature.fluka.dependencies]
+python = ">=3.12"
+numpy = "*"
+pyyaml = "*"
+
+[feature.fluka.tasks]
+fluka-jobs = "python src/fluka/make_jobs.py"
+fluka-run = "python src/fluka/run.py"
+fluka-post = "python src/fluka/post_proc.py --out gen/fluka-production.json"
+fluka-all = { depends-on = ["fluka-jobs", "fluka-run", "fluka-post"] }
+
+[feature.remage.dependencies]
+remage = ">=0.26,<0.27"
+pyg4ometry = ">=1.4"
+h5py = "*"
+numpy = "*"
+pyyaml = "*"
+
+[feature.remage.tasks]
+remage-macros = "python src/remage/make_macros.py"
+remage-run = "python src/remage/run.py"
+remage-post = "python src/remage/post_proc.py"
+remage-all = { depends-on = ["remage-macros", "remage-run", "remage-post"] }
+
+[environments]
+geom = ["geom"]
+fluka = ["fluka"]
+remage = ["remage"]

@@ -1,0 +1,57 @@
+# Setup of the LEGEND-1000 muon-induced isotope production cross-check.
+#
+# Every path, and every number that defines a run, lives here.  Constants that belong to an
+# algorithm rather than to this setup stay in the code that uses them: the FLUKA body limit
+# in src/geom/cost.py, the narrowest hole worth keeping in src/geom/envelope.py.
+#
+# A relative path is taken from the project folder.
+
+paths:
+  raw_geometry: inp/l1000_cosmo.gdml       # from legend-pygeom-l1000 --detail cosmogenic
+  geometry: gen/l1000_cosmo_simplified.gdml  # written by src/geom/build.py, read by remage
+  deck: gen/l1000_cosmo.inp                # written by src/geom/build.py, read by FLUKA
+  region_report: gen/region_report.json
+  masses: gen/masses.json
+  musun: /mnt/atlas01/users/neuberger/L1K_simulations/warwick-legend/data/for_mage_even_smaller
+  fluka_bin: /mnt/atlas01/users/neuberger/fluka/fluka_L1000_xcheck/fluka/sw/fluka4-5.1/bin
+  fluka_jobs: /mnt/atlas02/users/neuberger/l1000_xcheck/fluka
+  remage_out: /mnt/atlas02/users/neuberger/l1000_xcheck/remage
+
+run:
+  n_muons: 50000            # muons in one MUSUN file, set by the generator that wrote them
+  n_jobs: 1002              # MUSUN files used, 0 to n_jobs - 1
+  threads: 64               # this machine has 128 cores; 64 is the ceiling that is used
+  musun_intensity_s: 0.07306  # FI of musun-gs for this sampling box, muons per second
+
+# The neutron data library, set through G4NEUTRONHPDATA.  An empty path means the library
+# that the remage package ships, which is G4NDL 4.7.1.  The two ENDF libraries were built
+# with github.com/legend-exp/custom-g4ndl-generator and the germanium cross section was left
+# unscaled, so the only thing that differs between two campaigns is the library.
+#
+# G4NDL 4.7.1 removed the Ar-36 and Ar-38 files.  The isotope-wise data path substitutes the
+# neighbour rather than dropping them, so argon behaves as if Ar-38 had the cross section of
+# Ar-39.  That is why 4.7 and ENDF are run as well.
+libraries:
+  G4NDL-4.7.1: ""
+  G4NDL-4.7: /mnt/atlas01/users/neuberger/L1K_simulations/mage/cosm_sims_mage/sw/data/original_END/G4NDL4.7
+  ENDF-B-VIII.0: /mnt/atlas02/users/neuberger/ndl/ENDF-VIII.0-unscaled
+  ENDF-B-VIII.1: /mnt/atlas02/users/neuberger/ndl/ENDF-B-VIII.1-unscaled
+
+physics:
+  hadronic_lists: [Shielding, QGSP_BIC_HP, QGSP_BERT_HP, FTFP_BERT_HP]
+  production_cut_mm: 30     # range cut for e-, e+ and gammas; it does not apply to ions
+  daughter_max_lifetime: 1 ms  # an unstable nucleus at rest that lives longer is killed
+  max_z: 34                 # selenium; FLUKA reports nothing above arsenic
+  max_a: 90
+  excitation_levels: 10
+
+# The material a nucleus is born in decides which target it belongs to.  A proton number
+# cannot do it: copper makes Cu, Zn and Ga, and steel and germanium both make P through Cl.
+targets:
+  EnrichedGermanium0.900: germanium
+  liquid_argon_underground: argon_underground
+  liquid_argon_atmospheric: argon_atmospheric
+
+# A track is not a production.  Elastic scattering and pair conversion leave a recoiling
+# target nucleus, and the remage track output records it like any other.
+process_blacklist: [hadElastic, conv, CoulombScat, Transportation]
