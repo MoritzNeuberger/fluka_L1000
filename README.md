@@ -20,15 +20,26 @@ physics list, one campaign per combination.
 ## What you need
 
 - [pixi](https://pixi.prefix.dev).  It reads `pixi.toml` and builds three environments.
-- A FLUKA 4-5.1 installation.  FLUKA is not a conda package, so `config.yaml` points at it.
-- The MUSUN files, one per run.  `config.yaml` points at the folder.
+- A FLUKA 4-5.1 installation.  FLUKA is not a conda package.
+- The MUSUN files, one per run, named `musun_output_<i>.dat`.
 - A neutron data library for each campaign, unless the one that remage ships is enough.
   The ENDF libraries are built with
   [custom-g4ndl-generator](https://github.com/legend-exp/custom-g4ndl-generator), with the
   germanium cross section left unscaled.
 
-`inp/l1000_cosmo.gdml` is in the repository so that the geometry can be rebuilt without
-anything else.  It comes from `legend-pygeom-l1000 --detail cosmogenic`.
+Those three are too large for the repository, and `config.yaml` looks for them in `inp/`.
+A symbolic link is enough:
+
+    ln -s <the MUSUN folder>        inp/musun
+    ln -s <the FLUKA installation>  inp/fluka
+    mkdir inp/ndl && ln -s <a library> inp/ndl/G4NDL4.7
+
+`inp/l1000_cosmo.gdml` is in the repository, so the geometry can be rebuilt with nothing
+else.  It comes from `legend-pygeom-l1000 --detail cosmogenic`.
+
+`gen/` does not exist in a fresh clone.  The tasks create it.  It ends up holding the
+campaigns, which run to tens of gigabytes each, so point `fluka_jobs` and `remage_out`
+at a scratch filesystem if `gen/` is not on one.
 
 ## Running it
 

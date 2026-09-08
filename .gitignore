@@ -10,3 +10,9 @@ src/report/figs/
 
 # pixi keeps the environment in .pixi and the lock file is what pins it.
 !pixi.lock
+
+# Inputs that are too large for the repository.  config.yaml expects them here; a symbolic
+# link to wherever they really live is enough.
+inp/musun
+inp/fluka
+inp/ndl
